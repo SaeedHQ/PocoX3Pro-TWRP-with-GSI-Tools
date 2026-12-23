@@ -1,0 +1,107 @@
+#!/sbin/sh
+# TWRP - transactional recovery-partition installer
+OUTFD="$2"
+ZIPFILE="$3"
+ROOT=/sdcard/TWRP
+BACKUP_DIR="$ROOT/recovery-backups"
+mkdir -p "$BACKUP_DIR" 2>/dev/null || exit 1
+STAMP="$(date +%Y%m%d-%H%M%S 2>/dev/null)"
+[ -n "$STAMP" ] || STAMP=unknown
+LOG="$ROOT/recovery-install-$STAMP.log"
+STAGED="$ROOT/recovery-stage-$STAMP.img"
+BACKUP="$BACKUP_DIR/recovery-before-$STAMP.img"
+
+ui_print() {
+    if [ -n "$OUTFD" ] && [ -e "/proc/self/fd/$OUTFD" ]; then
+        echo "ui_print $*" > "/proc/self/fd/$OUTFD"
+        echo "ui_print" > "/proc/self/fd/$OUTFD"
+    else
+        echo "$*"
+    fi
+}
+log() { echo "$*" | tee -a "$LOG"; ui_print "$*"; }
+fail() { log "ERROR: $*"; exit 1; }
+sha_file() { sha256sum "$1" 2>/dev/null | awk 'NR==1 {print $1}'; }
+cleanup() { [ -n "$STAGED" ] && rm -f "$STAGED" 2>/dev/null || true; }
+trap cleanup EXIT
+
+log "TWRP installer - Modified by SAEED"
+log "Date: $(date 2>/dev/null)"
+case "$(getprop ro.product.device)" in
+    vayu|bhima) ;;
+    *) fail "Unsupported device: $(getprop ro.product.device)" ;;
+esac
+[ -f "$ZIPFILE" ] || fail "Installer ZIP path is missing"
+command -v unzip >/dev/null 2>&1 || fail "unzip is unavailable in this recovery"
+command -v blockdev >/dev/null 2>&1 || fail "blockdev is unavailable"
+command -v sha256sum >/dev/null 2>&1 || fail "sha256sum is unavailable"
+command -v dd >/dev/null 2>&1 || fail "dd is unavailable"
+
+TARGET=""
+for CANDIDATE in /dev/block/bootdevice/by-name/recovery /dev/block/by-name/recovery; do
+    if [ -b "$CANDIDATE" ]; then TARGET="$CANDIDATE"; break; fi
+done
+[ -n "$TARGET" ] || fail "Dedicated recovery partition not found; no write performed"
+TARGET="$(readlink -f "$TARGET" 2>/dev/null)"
+[ -n "$TARGET" ] && [ -b "$TARGET" ] || fail "Cannot resolve recovery block device"
+PART_SIZE="$(blockdev --getsize64 "$TARGET" 2>/dev/null)"
+case "$PART_SIZE" in ''|*[!0-9]*) fail "Cannot read recovery partition size" ;; esac
+
+log "Extracting recovery.img..."
+unzip -p "$ZIPFILE" recovery.img > "$STAGED" 2>/dev/null || fail "Could not extract recovery.img"
+IMAGE_SIZE="$(stat -c %s "$STAGED" 2>/dev/null)"
+case "$IMAGE_SIZE" in ''|*[!0-9]*) fail "Cannot read recovery image size" ;; esac
+[ "$IMAGE_SIZE" -gt 0 ] || fail "Empty recovery image"
+[ "$IMAGE_SIZE" = "$PART_SIZE" ] || fail "Image size ($IMAGE_SIZE) does not exactly match recovery partition ($PART_SIZE); no write performed"
+IMAGE_HASH="$(sha_file "$STAGED")"
+[ -n "$IMAGE_HASH" ] || fail "Cannot hash staged recovery image"
+log "Image size: $IMAGE_SIZE bytes"
+log "Image SHA-256: $IMAGE_HASH"
+
+AVAILABLE_KB="$(df -Pk "$BACKUP_DIR" 2>/dev/null | awk 'END {print $4}')"
+case "$AVAILABLE_KB" in ''|*[!0-9]*) fail "Cannot determine storage for recovery backup" ;; esac
+NEED_KB=$(( (PART_SIZE + IMAGE_SIZE + 10485759) / 1024 ))
+[ "$AVAILABLE_KB" -ge "$NEED_KB" ] || fail "Not enough free storage for the recovery staging image and full backup"
+
+log "Backing up the complete current recovery partition..."
+dd if="$TARGET" of="$BACKUP" bs=4M 2>/dev/null || fail "Recovery backup failed; no write performed"
+sync
+[ "$(stat -c %s "$BACKUP" 2>/dev/null)" = "$PART_SIZE" ] || fail "Recovery backup size mismatch; no write performed"
+BACKUP_HASH="$(sha_file "$BACKUP")"
+SOURCE_HASH="$(sha_file "$TARGET")"
+[ -n "$BACKUP_HASH" ] && [ "$BACKUP_HASH" = "$SOURCE_HASH" ] || fail "Recovery backup hash mismatch; no write performed"
+log "Verified backup: $BACKUP"
+
+log "Writing TWRP to the recovery partition..."
+if ! dd if="$STAGED" of="$TARGET" bs=4M 2>/dev/null; then
+    log "Write failed; restoring original recovery..."
+    dd if="$BACKUP" of="$TARGET" bs=4M 2>/dev/null && sync
+    [ "$(sha_file "$TARGET")" = "$BACKUP_HASH" ] || fail "ROLLBACK FAILED. Original recovery backup is at $BACKUP"
+    fail "Write failed; original recovery restored and verified"
+fi
+sync
+WRITTEN_HASH="$(sha_file "$TARGET")"
+if [ -z "$WRITTEN_HASH" ] || [ "$WRITTEN_HASH" != "$IMAGE_HASH" ]; then
+    log "Readback hash mismatch; restoring original recovery..."
+    dd if="$BACKUP" of="$TARGET" bs=4M 2>/dev/null && sync
+    [ "$(sha_file "$TARGET")" = "$BACKUP_HASH" ] || fail "ROLLBACK FAILED. Original recovery backup is at $BACKUP"
+    fail "Verification failed; original recovery restored and verified"
+fi
+
+log "SUCCESS: Recovery partition written and SHA-256 verified."
+log "Original recovery backup: $BACKUP"
+log "Log: $LOG"
+log "Rebooting to recovery in 3 seconds..."
+sleep 1
+log "Rebooting to recovery in 2 seconds..."
+sleep 1
+log "Rebooting to recovery in 1 second..."
+sleep 1
+sync
+if command -v reboot >/dev/null 2>&1; then
+    reboot recovery
+    log "WARNING: reboot command returned; please reboot to recovery manually."
+else
+    log "WARNING: reboot command unavailable; please reboot to recovery manually."
+fi
+exit 0
