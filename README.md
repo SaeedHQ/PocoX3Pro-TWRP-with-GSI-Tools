@@ -93,7 +93,7 @@ In the recovery ramdisk, the scripts are in `/system/bin/` and the theme files i
 
 ## Downloads
 
-The flashable ZIP, `recovery.img` and checksums are on the Releases page. Verify downloads with `sha256sum -c SHA256SUMS`.
+The flashable ZIP and `recovery.img` are available on the Releases page.
 
 ## Credits
 
