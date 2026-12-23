@@ -7,13 +7,13 @@ A modified build of TWRP that adds tools for working with system images and dyna
 > [!WARNING]
 > This is an unofficial build. Several tools write to partitions or erase data and can leave the device unbootable. Keep a backup of your files and have the official fastboot ROM ready before using it.
 
-<!-- Screenshot: main screen -->
+<img src="screenshots/main.png" width="300" alt="Main screen">
 
 ## Features
 
 All tools are under **Advanced → GSI Tools**.
 
-<!-- Screenshot: GSI Tools menu -->
+<img src="screenshots/gsi-tools.png" width="300" alt="GSI Tools menu">
 
 ### Flash system.img
 - Accepts raw and Android sparse images.
@@ -24,20 +24,24 @@ All tools are under **Advanced → GSI Tools**.
 
 It writes `system.img` only. It does not install full ROM ZIPs, `new.dat.br` packages or firmware images.
 
-<!-- Screenshot: system.img flashing -->
+<img src="screenshots/flash-system.png" width="300" alt="Flashing system.img">
 
 ### Patch vbmeta
 - Backs up the current top-level `vbmeta` partition and verifies the backup.
 - Sets the disable-verity and disable-verification flags, then verifies the result.
 - Chained partitions such as `vbmeta_system` are not modified.
 
+<img src="screenshots/patch-vbmeta.png" width="300" alt="Patch vbmeta">
+
 ### Dynamic Partitions
 A read-only report of device information, the `super` partition, logical partitions, free space and storage.
 
-<!-- Screenshot: Dynamic Partitions report -->
+<img src="screenshots/dynamic-partitions.png" width="300" alt="Dynamic Partitions report">
 
 ### Full Data Wipe
 Formats `userdata` and wipes `cache` and `metadata`. **All apps, settings and files in internal storage are erased.** The MicroSD card is not touched.
+
+<img src="screenshots/full-wipe.png" width="300" alt="Full Data Wipe confirmation">
 
 ## Requirements
 
@@ -73,8 +77,30 @@ Passing the checks does not guarantee that an image will boot or is compatible w
 
 ## Backups and logs
 
-They are stored in the `TWRP/` folder on internal storage or the MicroSD card. Move them off the device before a Full Data Wipe if they are on internal storage.
+Backups and logs are stored in `TWRP/` folders. `system` backups are written to internal storage; `vbmeta` backups prefer the MicroSD card when it is mounted.
+
+**Full Data Wipe erases internal storage, including these backups.** Copy them to a computer or MicroSD card first.
+
+## Source code
+
+| Path | Contents |
+|---|---|
+| `src/scripts/` | Flash, vbmeta and Dynamic Partitions scripts |
+| `src/twres/` | TWRP theme files, including the GSI Tools pages |
+| `installer/` | Installer script used by the release ZIP |
+
+In the recovery ramdisk, the scripts are in `/system/bin/` and the theme files in `/twres/`.
+
+## Downloads
+
+The flashable ZIP, `recovery.img` and checksums are on the Releases page. Verify downloads with `sha256sum -c SHA256SUMS`.
 
 ## Credits
 
 Based on [TWRP](https://twrp.me) by TeamWin.
+- [lptools_new](https://github.com/leegarchat/lptools_new) for logical partition management
+- `simg2img` from the Android Open Source Project
+
+## License
+
+The scripts and theme changes are released under GPL-3.0; see [LICENSE](LICENSE). Third-party tools keep their own licenses.
