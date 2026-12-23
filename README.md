@@ -7,7 +7,7 @@ A modified build of TWRP that adds tools for working with system images and dyna
 > [!WARNING]
 > This is an unofficial build. Several tools write to partitions or erase data and can leave the device unbootable. Keep a backup of your files and have the official fastboot ROM ready before using it.
 
-<img src="screenshots/main.png" width="300" alt="Main screen">
+<img src="screenshots/advanced.png" width="300" alt="Advanced menu">
 
 ## Features
 
