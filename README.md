@@ -7,13 +7,13 @@ A modified build of TWRP that adds tools for working with system images and dyna
 > [!WARNING]
 > This is an unofficial build. Several tools write to partitions or erase data and can leave the device unbootable. Keep a backup of your files and have the official fastboot ROM ready before using it.
 
-<img src="screenshots/advanced.png" width="300" alt="Advanced menu">
+<img src="screenshots/advanced.png" width="220" alt="Advanced menu">
 
 ## Features
 
 All tools are under **Advanced → GSI Tools**.
 
-<img src="screenshots/gsi-tools.png" width="300" alt="GSI Tools menu">
+<img src="screenshots/gsi-tools.png" width="220" alt="GSI Tools menu">
 
 ### Flash system.img
 - Accepts raw and Android sparse images.
@@ -24,24 +24,24 @@ All tools are under **Advanced → GSI Tools**.
 
 It writes `system.img` only. It does not install full ROM ZIPs, `new.dat.br` packages or firmware images.
 
-<img src="screenshots/flash-system.png" width="300" alt="Flashing system.img">
+<img src="screenshots/flash-system.png" width="220" alt="Flashing system.img">
 
 ### Patch vbmeta
 - Backs up the current top-level `vbmeta` partition and verifies the backup.
 - Sets the disable-verity and disable-verification flags, then verifies the result.
 - Chained partitions such as `vbmeta_system` are not modified.
 
-<img src="screenshots/patch-vbmeta.png" width="300" alt="Patch vbmeta">
+<img src="screenshots/patch-vbmeta.png" width="220" alt="Patch vbmeta">
 
 ### Dynamic Partitions
 A read-only report of device information, the `super` partition, logical partitions, free space and storage.
 
-<img src="screenshots/dynamic-partitions.png" width="300" alt="Dynamic Partitions report">
+<img src="screenshots/dynamic-partitions.png" width="220" alt="Dynamic Partitions report">
 
 ### Full Data Wipe
 Formats `userdata` and wipes `cache` and `metadata`. **All apps, settings and files in internal storage are erased.** The MicroSD card is not touched.
 
-<img src="screenshots/full-wipe.png" width="300" alt="Full Data Wipe confirmation">
+<img src="screenshots/full-wipe.png" width="220" alt="Full Data Wipe confirmation">
 
 ## Requirements
 
