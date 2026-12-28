@@ -40,15 +40,16 @@ trap 'cleanup; exit 143' TERM
 log() { echo "$*" | tee -a "$LOG"; }
 die() { log "ERROR: $*"; exit 1; }
 section() {
+    # console fits about 52 characters: 48-wide rule, 2-space margin
     TITLE="$1"
-    WIDTH=58
-    PAD=$(( (WIDTH - ${#TITLE}) / 2 ))
-    [ "$PAD" -ge 0 ] || PAD=0
-    SEP="$(printf '%*s' "$WIDTH" '' | tr ' ' '=')"
+    RULE="  ------------------------------------------------"
+    PAD=$(( 2 + (48 - ${#TITLE}) / 2 ))
+    SPACES=""
+    while [ "$PAD" -gt 0 ]; do SPACES="$SPACES "; PAD=$((PAD - 1)); done
     log ""
-    log "$SEP"
-    log "$(printf '%*s%s' "$PAD" '' "$TITLE")"
-    log "$SEP"
+    log "$RULE"
+    log "$SPACES$TITLE"
+    log "$RULE"
 }
 
 hex() { od -A n -t x1 -j "$2" -N "$3" "$1" 2>/dev/null | tr -d ' \n'; }
