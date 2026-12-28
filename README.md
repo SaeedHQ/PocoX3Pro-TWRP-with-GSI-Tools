@@ -1,23 +1,26 @@
 # TWRP for POCO X3 Pro (vayu / bhima) with GSI Tools
 
-A modified build of TWRP that adds tools for working with system images and dynamic partitions directly from recovery.
+A modified build of TWRP that adds tools for working with system images, dynamic partitions and ROM backups directly from recovery.
 
-**Version:** 4.2.5 · **Modified by:** SAEED
+**Version:** 5.0 (Beta) · **Modified by:** SAEED
 
 > [!WARNING]
-> This is an unofficial build. Several tools write to partitions or erase data and can leave the device unbootable. Keep a backup of your files and have the official fastboot ROM ready before using it.
+> This is an unofficial beta build. Several tools write to partitions or erase data and can leave the device unbootable. Keep a backup of your files and have the official fastboot ROM ready before using it.
 
 <p align="center">
   <img src="screenshots/advanced.png" height="320" alt="Advanced menu">
+  <img src="screenshots/gsi-tools.png" height="320" alt="GSI Tools menu">
 </p>
+
+## What's new in v5.0
+
+- ROM backup, restore and backup management.
+- Persian and Arabic menus.
+- More time zones, including Iran, Afghanistan, India, Sri Lanka and Nepal.
 
 ## Features
 
 All tools are under **Advanced → GSI Tools**.
-
-<p align="center">
-  <img src="screenshots/gsi-tools.png" height="320" alt="GSI Tools menu">
-</p>
 
 ### Flash system.img
 - Accepts raw and Android sparse images.
@@ -30,6 +33,26 @@ It writes `system.img` only. It does not install full ROM ZIPs, `new.dat.br` pac
 
 <p align="center">
   <img src="screenshots/flash-system.png" height="320" alt="Flashing system.img">
+</p>
+
+### Backup ROM
+- Saves the `super` partition table, `system`, `system_ext`, `product`, `vendor`, `odm`, `boot`, `dtbo`, `vbmeta` and `vbmeta_system`.
+- Writes to the `RomBackups` folder on a MicroSD card or USB OTG drive and verifies each file with SHA-256.
+- Can back up Data first, using TWRP's own backup.
+
+### Restore ROM (experimental)
+Checks every file before writing, then restores the partition table and images. Data is not restored by this tool; restore it from TWRP's **Restore** menu.
+
+> [!CAUTION]
+> Restore has been tested only on a computer with simulated partitions. It has **not** been tested on a device.
+
+### Manage backups
+Lists the backups on both the MicroSD card and USB OTG. For each one you can view its details, check its files, restore it or delete it.
+
+<p align="center">
+  <img src="screenshots/backup.png" height="320" alt="Backup ROM">
+  <img src="screenshots/restore.png" height="320" alt="Restore ROM">
+  <img src="screenshots/manage.png" height="320" alt="Manage backups">
 </p>
 
 ### Patch vbmeta
@@ -55,10 +78,19 @@ Formats `userdata` and wipes `cache` and `metadata`. **All apps, settings and fi
   <img src="screenshots/full-wipe.png" height="320" alt="Full Data Wipe confirmation">
 </p>
 
+## Languages
+Choose Persian or Arabic in **Settings → Language**. Console output and some system messages stay in English.
+
+<p align="center">
+  <img src="screenshots/persian.png" height="320" alt="Persian interface">
+  <img src="screenshots/arabic.png" height="320" alt="Arabic interface">
+</p>
+
 ## Requirements
 
 - POCO X3 Pro (`vayu` or `bhima`)
 - Unlocked bootloader
+- For ROM backups: an exFAT MicroSD card or USB drive with about 9 GB free, plus extra space for Data
 
 ## Installation
 
@@ -93,12 +125,15 @@ Backups and logs are stored in `TWRP/` folders. `system` backups are written to 
 
 **Full Data Wipe erases internal storage, including these backups.** Copy them to a computer or MicroSD card first.
 
+**ROM backups** are stored in `RomBackups/` on the MicroSD card or USB drive. They do not include your internal storage files (photos, downloads and documents).
+
 ## Source code
 
 | Path | Contents |
 |---|---|
-| `src/scripts/` | Flash, vbmeta and Dynamic Partitions scripts |
+| `src/scripts/` | Flash, vbmeta, Dynamic Partitions and ROM backup scripts |
 | `src/twres/` | TWRP theme files, including the GSI Tools pages |
+| `src/twres/languages/` | English, Persian and Arabic strings |
 | `installer/` | Installer script used by the release ZIP |
 
 In the recovery ramdisk, the scripts are in `/system/bin/` and the theme files in `/twres/`.
@@ -112,6 +147,7 @@ The flashable ZIP and `recovery.img` are available on the Releases page.
 Based on [TWRP](https://twrp.me) by TeamWin.
 - [lptools_new](https://github.com/leegarchat/lptools_new) for logical partition management
 - `simg2img` from the Android Open Source Project
+- [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font (SIL OFL 1.1)
 
 ## License
 
